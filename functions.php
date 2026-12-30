@@ -66,3 +66,20 @@ add_filter( 'body_class', function ( $classes ) {
 	}
 	return $classes;
 } );
+
+// Without a picture of its own, a page shares the crest, which is too small for a large card. Use the painting.
+add_filter( 'jetpack_open_graph_tags', function ( $tags ) {
+	$image = (array) ( $tags['og:image'] ?? array() );
+	if ( $image && false === strpos( (string) reset( $image ), '/crest' ) ) {
+		return $tags;
+	}
+	$share = get_theme_file_uri( 'assets/art/share.jpg' );
+	return array_merge( $tags, array(
+		'og:image'        => $share,
+		'og:image:width'  => 1200,
+		'og:image:height' => 630,
+		'og:image:alt'    => 'A rider on a winding road at dusk, with a castle and a dragon in the distance',
+		'twitter:image'   => $share,
+		'twitter:card'    => 'summary_large_image',
+	) );
+}, 99 );

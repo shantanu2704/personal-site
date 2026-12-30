@@ -91,3 +91,44 @@ add_filter( 'jetpack_open_graph_tags', function ( $tags ) {
 		'twitter:card'    => 'summary_large_image',
 	) );
 }, 99 );
+
+// Marks the page you are on in the menu. WordPress does this only for links saved with a page ID.
+add_filter( 'render_block_core/navigation-link', function ( $html, $block ) {
+	$link = untrailingslashit( (string) wp_parse_url( $block['attrs']['url'] ?? '', PHP_URL_PATH ) );
+	if ( is_front_page() ) {
+		$here = '';
+	} elseif ( is_page() || is_home() ) {
+		$here = untrailingslashit( (string) wp_parse_url( get_permalink( get_queried_object_id() ), PHP_URL_PATH ) );
+	} else {
+		return $html;
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( $link === $here && $tags->next_tag( 'a' ) ) {
+		$tags->set_attribute( 'aria-current', 'page' );
+	}
+	return $tags->get_updated_html();
+}, 10, 2 );
+
+// WordPress gives the Logbook no main address, and Jetpack describes it with the site tagline.
+function sofa_saga_logbook_description() {
+	return is_home() && ! is_front_page() ? trim( get_post_field( 'post_excerpt', get_queried_object_id() ) ) : '';
+}
+add_action( 'wp_head', function () {
+	if ( ! is_home() || is_front_page() ) {
+		return;
+	}
+	$url  = get_permalink( get_queried_object_id() );
+	$page = (int) get_query_var( 'paged' );
+	if ( $page > 1 ) {
+		$url = trailingslashit( $url ) . user_trailingslashit( 'page/' . $page, 'paged' );
+	}
+	echo '<link rel="canonical" href="' . esc_url( $url ) . "\" />\n";
+} );
+add_filter( 'jetpack_open_graph_tags', function ( $tags ) {
+	$text = sofa_saga_logbook_description();
+	return $text ? array_merge( $tags, array( 'og:description' => $text ) ) : $tags;
+}, 100 );
+add_filter( 'jetpack_seo_meta_tags', function ( $meta ) {
+	$text = sofa_saga_logbook_description();
+	return $text ? array_merge( $meta, array( 'description' => $text ) ) : $meta;
+} );

@@ -71,6 +71,14 @@ add_filter( 'body_class', function ( $classes ) {
 add_filter( 'jetpack_open_graph_tags', function ( $tags ) {
 	$image = (array) ( $tags['og:image'] ?? array() );
 	if ( $image && false === strpos( (string) reset( $image ), '/crest' ) ) {
+		// An image block with a relative address shares as one, and other sites cannot load that.
+		foreach ( array( 'og:image', 'twitter:image' ) as $key ) {
+			if ( isset( $tags[ $key ] ) ) {
+				$tags[ $key ] = array_map( function ( $url ) {
+					return preg_match( '#^/[^/]#', (string) $url ) ? home_url( $url ) : $url;
+				}, (array) $tags[ $key ] );
+			}
+		}
 		return $tags;
 	}
 	$share = get_theme_file_uri( 'assets/art/share.jpg' );

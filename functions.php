@@ -1,0 +1,68 @@
+<?php
+add_action( 'after_setup_theme', function () {
+	add_theme_support( 'custom-logo' );
+	add_editor_style( 'style.css' );
+} );
+
+add_action( 'wp_enqueue_scripts', function () {
+	$version = wp_get_theme()->get( 'Version' );
+	wp_enqueue_style( 'sofa-saga', get_stylesheet_uri(), array(), $version );
+	wp_enqueue_script( 'sofa-saga-film', get_theme_file_uri( 'assets/film.js' ), array(), $version, array( 'strategy' => 'defer' ) );
+	wp_add_inline_script( 'sofa-saga-film', 'window.sofaSaga=' . wp_json_encode( array(
+		'window' => get_theme_file_uri( 'assets/art/window.webp' ),
+		'ride'   => get_theme_file_uri( 'assets/art/ride.webp' ),
+		'tall'   => get_theme_file_uri( 'assets/art/ride-tall.webp' ),
+	) ) . ';', 'before' );
+} );
+
+// Runs before first paint, so the page never flashes from one layout to the other.
+add_action( 'wp_head', function () {
+	echo "<script>(function(){var off=matchMedia('(prefers-reduced-motion: reduce)').matches;try{off=off||localStorage.getItem('motion')==='off'}catch(e){}off||document.documentElement.classList.add('has-film')})()</script>\n";
+}, 1 );
+
+// The banner always covers the screen, so on a phone it is far wider than the viewport.
+add_filter( 'render_block_core/cover', function ( $html, $block ) {
+	if ( false === strpos( $block['attrs']['className'] ?? '', 'film-stage' ) ) {
+		return $html;
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( $tags->next_tag( 'img' ) ) {
+		$tags->set_attribute( 'sizes', 'max(100vw, 167vh)' );
+		$tags->set_attribute( 'fetchpriority', 'high' );
+		$tags->remove_attribute( 'loading' );
+	}
+	return $tags->get_updated_html();
+}, 10, 2 );
+
+// Tells search engines which Shantanu Desai this is.
+add_action( 'wp_head', function () {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	$person = array(
+		'@context' => 'https://schema.org',
+		'@type'    => 'Person',
+		'name'     => 'Shantanu Desai',
+		'url'      => home_url( '/' ),
+		'sameAs'   => array(
+			'https://linkedin.com/in/shantanuiased',
+			'https://github.com/shantanu2704',
+			'https://x.com/ShantanuDesai__',
+			'https://profiles.wordpress.org/wpshades/',
+			'https://www.chess.com/member/shantanudesai',
+		),
+	);
+	echo '<script type="application/ld+json">' . wp_json_encode( $person ) . "</script>\n";
+} );
+
+// The page behind the elvish is for people who find it, so search engines skip it.
+add_filter( 'wp_robots', function ( $robots ) {
+	return is_page( 'margins' ) ? wp_robots_no_robots( $robots ) : $robots;
+} );
+
+add_filter( 'body_class', function ( $classes ) {
+	if ( is_page() ) {
+		$classes[] = 'page-slug-' . get_post_field( 'post_name', get_queried_object_id() );
+	}
+	return $classes;
+} );

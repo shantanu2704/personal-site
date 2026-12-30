@@ -132,3 +132,29 @@ add_filter( 'jetpack_seo_meta_tags', function ( $meta ) {
 	$text = sofa_saga_logbook_description();
 	return $text ? array_merge( $meta, array( 'description' => $text ) ) : $meta;
 } );
+
+// A post ends with the wax seal. Jetpack adds share buttons at 19 and Like at 30, so the seal goes in first
+// and one wrapper closes round all three.
+function sofa_saga_is_post_body() {
+	return is_singular( 'post' ) && in_the_loop() && is_main_query() && ! doing_filter( 'get_the_excerpt' );
+}
+add_filter( 'the_content', function ( $html ) {
+	return sofa_saga_is_post_body() ? $html . '<div class="entry-end"><div class="entry-seal" aria-hidden="true"></div>' : $html;
+}, 18 );
+add_filter( 'the_content', function ( $html ) {
+	return sofa_saga_is_post_body() ? $html . '</div>' : $html;
+}, 99 );
+
+// The comment form asks for less, so it can be shorter.
+add_filter( 'comment_form_defaults', function ( $defaults ) {
+	$defaults['title_reply']    = 'Argue with me';
+	$defaults['title_reply_to'] = 'Reply to %s';
+	return $defaults;
+} );
+add_filter( 'comment_form_default_fields', function ( $fields ) {
+	unset( $fields['url'] );
+	if ( isset( $fields['cookies'] ) ) {
+		$fields['cookies'] = str_replace( 'name, email, and website', 'name and email', $fields['cookies'] );
+	}
+	return $fields;
+} );

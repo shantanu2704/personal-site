@@ -1,11 +1,16 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:post-featured-image {"align":"full","className":"entry-art"} /-->
 <!-- wp:group {"tagName":"main","className":"inner","layout":{"type":"constrained"}} -->
-<main class="wp-block-group inner"><!-- wp:post-title {"level":1,"textAlign":"center","align":"wide"} /-->
+<main class="wp-block-group inner"><!-- wp:post-terms {"term":"category","textAlign":"center","className":"entry-kicker"} /-->
+<!-- wp:post-title {"level":1,"textAlign":"center","align":"wide"} /-->
 <!-- wp:group {"className":"entry-meta is-centred","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"center"}} -->
-<div class="wp-block-group entry-meta is-centred"><!-- wp:post-author-name /--><!-- wp:post-date {"format":"j F Y"} /--><!-- wp:post-terms {"term":"category"} /--></div>
+<div class="wp-block-group entry-meta is-centred"><!-- wp:post-author-name /--><!-- wp:post-date {"format":"j F Y"} /--></div>
 <!-- /wp:group -->
 <!-- wp:post-content {"align":"full","layout":{"type":"constrained"}} /-->
 <!-- wp:post-terms {"term":"post_tag","className":"entry-tags"} /-->
+<!-- wp:paragraph {"align":"center","className":"entry-back"} -->
+<p class="has-text-align-center entry-back"><a href="/logbook/">Back to the Logbook</a></p>
+<!-- /wp:paragraph -->
 <!-- wp:group {"className":"entry-nav","layout":{"type":"flex","justifyContent":"space-between"}} -->
 <div class="wp-block-group entry-nav"><!-- wp:post-navigation-link {"type":"previous","showTitle":true,"label":"Older"} /--><!-- wp:post-navigation-link {"showTitle":true,"label":"Newer"} /--></div>
 <!-- /wp:group -->

@@ -1,7 +1,7 @@
 /*
 Theme Name: Sofa Saga
 Description: One room, one long shot, and four cards. A small block theme for shantanudesai.blog.
-Version: 5.8.1
+Version: 5.9.0
 Requires at least: 6.6
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -181,7 +181,8 @@ html:not(.has-film) *,html:not(.has-film) *::before{animation:none!important}
 .replies .comment-form label{font-style:italic;color:var(--muted)}
 .replies .comment-form :where(input[type=text],input[type=email],input[type=url],textarea){font:inherit;color:var(--oat);background:#0c090880;border:1px solid #d4a33866;border-radius:2px;padding:.6rem .8rem;width:100%;box-sizing:border-box}
 .replies .comment-form-cookies-consent{display:flex;align-items:baseline;gap:.6rem}
-@media(max-width:480px){.masthead .wp-block-navigation{gap:.95rem;font-size:.76rem;letter-spacing:.07em}.masthead .wp-block-site-logo img{width:42px}}
+@media(max-width:480px){.masthead .wp-block-navigation{gap:.95rem;font-size:.76rem;letter-spacing:.07em}.masthead .wp-block-site-logo img{width:42px}.masthead .nav-home{display:none}}
+@media(max-width:375px){.masthead .wp-block-navigation{gap:.6rem;font-size:.68rem;letter-spacing:.03em}.masthead .wp-block-site-logo img{width:36px}}
 
 /* ---------- About, Contact and drafts ---------- */
 .inner{padding:clamp(2rem,5vw,4rem) var(--edge) 2rem!important;width:100%;box-sizing:border-box}
